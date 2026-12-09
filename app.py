@@ -4,7 +4,7 @@ print("RUNNING FILE:", __file__, flush=True)
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from src.dataloader import load_all_documents
+
 from src.vectorstore import FaissVectorStore
 import numpy as np
 
@@ -65,15 +65,21 @@ def convert_numpy_types(obj):
 
 # print("STEP 2: Loading documents", flush=True)
 
-documents = load_all_documents("data")
-
-# print(f"STEP 3: Loaded {len(documents)} documents", flush=True)
+print("STEP 2: Loading existing FAISS index", flush=True)
 
 store = FaissVectorStore("faiss_store")
+store.load()
+
+print("STEP 3: FAISS initialized successfully", flush=True)
+# print(f"STEP 3: Loaded {len(documents)} documents", flush=True)
+
+# store = FaissVectorStore("faiss_store")
+
+store = FaissVectorStore("faiss_store")
+store.load()
 
 # print("STEP 4: Building FAISS index", flush=True)
 
-store.build_from_documents(documents)
 
 print("STEP 5: Loading FAISS index", flush=True)
 
