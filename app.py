@@ -4,17 +4,15 @@ print("RUNNING FILE:", __file__, flush=True)
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-
 from src.vectorstore import FaissVectorStore
 import numpy as np
+
 
 # --------------------------------------------------
 # 1. Initialize FastAPI
 # --------------------------------------------------
 
 app = FastAPI(title="Japan Travel RAG API")
-
-# print("STEP 1: FastAPI initialized", flush=True)
 
 
 # --------------------------------------------------
@@ -31,7 +29,9 @@ class ChatResponse(BaseModel):
     results: list
 
 
-
+# --------------------------------------------------
+# 3. Convert NumPy Types to Python Types
+# --------------------------------------------------
 
 def convert_numpy_types(obj):
 
@@ -60,36 +60,22 @@ def convert_numpy_types(obj):
 
 
 # --------------------------------------------------
-# 3. Initialize RAG / FAISS
+# 4. Initialize RAG / FAISS
 # --------------------------------------------------
 
-# print("STEP 2: Loading documents", flush=True)
+print("STEP 1: Initializing vector store", flush=True)
+
+store = FaissVectorStore("faiss_store")
 
 print("STEP 2: Loading existing FAISS index", flush=True)
 
-store = FaissVectorStore("faiss_store")
 store.load()
 
 print("STEP 3: FAISS initialized successfully", flush=True)
-# print(f"STEP 3: Loaded {len(documents)} documents", flush=True)
-
-# store = FaissVectorStore("faiss_store")
-
-store = FaissVectorStore("faiss_store")
-store.load()
-
-# print("STEP 4: Building FAISS index", flush=True)
-
-
-print("STEP 5: Loading FAISS index", flush=True)
-
-store.load()
-
-print("STEP 6: FAISS initialized successfully", flush=True)
 
 
 # --------------------------------------------------
-# 4. Chat Endpoint
+# 5. Chat Endpoint
 # --------------------------------------------------
 
 @app.post("/chat", response_model=ChatResponse)
@@ -109,8 +95,6 @@ async def chat(request: ChatRequest):
         )
 
         results = convert_numpy_types(results)
-        # print("Retrieved results:", results, flush=True)
-
 
         return ChatResponse(
             query=query,
@@ -127,11 +111,9 @@ async def chat(request: ChatRequest):
             detail=str(e)
         )
 
-    
-
 
 # --------------------------------------------------
-# 5. Health Check Endpoint
+# 6. Health Check Endpoint
 # --------------------------------------------------
 
 @app.get("/health")
@@ -146,15 +128,12 @@ def health():
 
 
 # --------------------------------------------------
-# 6. Start Uvicorn
+# 7. Local Development Entry Point
 # --------------------------------------------------
 
 if __name__ == "__main__":
 
     import uvicorn
-
-    # print("STEP 7: Entered main block", flush=True)
-    # print("STEP 8: Starting Uvicorn", flush=True)
 
     uvicorn.run(
         app,
@@ -162,5 +141,3 @@ if __name__ == "__main__":
         port=8000,
         log_level="info"
     )
-
-    # print("STEP 9: Uvicorn stopped", flush=True)
