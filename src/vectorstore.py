@@ -15,7 +15,7 @@ class FaissVectorStore:
         self.index=None
         self.metadata=[]
         self.embedding_model=embedding_model
-        self.model=SentenceTransformer(embedding_model)
+        self.model=SentenceTransformer(embedding_model,device="cpu")
         self.chunk_size=chunk_size
         self.chunk_overlap=chunk_overlap
         print(f"[INFO] Loaded embedding model:{embedding_model}")
